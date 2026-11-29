@@ -1,0 +1,6 @@
+# Pinned rather than tracking stable. The client draws with egui, whose API moves
+# between releases, and a toolchain that changes underneath a pinned dependency
+# set is one more thing to debug when something stops building.
+[toolchain]
+channel = "1.90"
+components = ["rustfmt", "clippy"]
