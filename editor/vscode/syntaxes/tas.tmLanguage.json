@@ -1,0 +1,148 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "TAS movie",
+  "scopeName": "source.tas",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#breakpoint" },
+    { "include": "#label" },
+    { "include": "#header" },
+    { "include": "#block" },
+    { "include": "#read" },
+    { "include": "#command" },
+    { "include": "#input" }
+  ],
+  "repository": {
+    "label": {
+      "match": "^\\s*(?!(?i:seed|tickrate|revision):)([A-Za-z_][A-Za-z0-9_-]*)(:)\\s*(?=#|$)",
+      "captures": {
+        "1": { "name": "entity.name.label.tas" },
+        "2": { "name": "punctuation.separator.label.tas" }
+      }
+    },
+    "comment": {
+      "match": "#.*$",
+      "name": "comment.line.number-sign.tas"
+    },
+    "breakpoint": {
+      "match": "^\\s*(\\*\\*\\*)\\s*(?=#|$)",
+      "captures": { "1": { "name": "keyword.control.breakpoint.tas" } }
+    },
+    "header": {
+      "match": "^\\s*([A-Za-z][^:,#]*?)\\s*(:)\\s*([^,#]*?)\\s*(?=#|$)",
+      "captures": {
+        "1": { "name": "support.type.property-name.header.tas" },
+        "2": { "name": "punctuation.separator.key-value.tas" },
+        "3": { "patterns": [{ "include": "#number" }, { "match": ".+", "name": "string.unquoted.tas" }] }
+      }
+    },
+    "block": {
+      "patterns": [
+        {
+          "match": "^\\s*(?i:(repeat))\\b\\s*([^\\s#]*)",
+          "captures": {
+            "1": { "name": "keyword.control.repeat.tas" },
+            "2": { "patterns": [{ "include": "#number" }, { "match": ".+", "name": "invalid.illegal.tas" }] }
+          }
+        },
+        {
+          "match": "^\\s*(?i:(end))\\s*(?=#|$)",
+          "captures": { "1": { "name": "keyword.control.repeat.tas" } }
+        }
+      ]
+    },
+    "read": {
+      "match": "^\\s*(?i:(read))\\s+([^#]*?)\\s*(?=#|$)",
+      "captures": {
+        "1": { "name": "keyword.control.import.tas" },
+        "2": { "name": "string.unquoted.path.tas" }
+      }
+    },
+    "command": {
+      "patterns": [
+        {
+          "match": "^\\s*(?i:(loadsave))\\s+(?i:(new))\\s*(?=#|$)",
+          "captures": {
+            "1": { "name": "keyword.other.command.tas" },
+            "2": { "name": "constant.language.tas" }
+          }
+        },
+        {
+          "match": "^\\s*(?i:(loadsave|writesave))\\s+([^\\s#]+)",
+          "captures": {
+            "1": { "name": "keyword.other.command.tas" },
+            "2": { "name": "string.unquoted.path.tas" }
+          }
+        },
+        {
+          "match": "^\\s*(?i:(gotostate))\\s+([^\\s#]+)",
+          "captures": {
+            "1": { "name": "keyword.other.command.tas" },
+            "2": { "name": "entity.name.type.gamestate.tas" }
+          }
+        },
+        {
+          "match": "^\\s*(?i:(wait|seed))\\b\\s*([^\\s#]*)",
+          "captures": {
+            "1": { "name": "keyword.other.command.tas" },
+            "2": { "patterns": [{ "include": "#number" }, { "match": ".+", "name": "invalid.illegal.tas" }] }
+          }
+        },
+        {
+          "match": "^\\s*(?i:(assert))\\s+(?i:(hash))\\s+([0-9a-fA-F]{16})\\s*(?=#|$)",
+          "captures": {
+            "1": { "name": "keyword.other.command.tas" },
+            "2": { "name": "constant.language.tas" },
+            "3": { "name": "constant.numeric.tas" }
+          }
+        },
+        {
+          "match": "^\\s*(?i:(assert))\\s+(?i:(room|pos))\\b([^#]*)",
+          "captures": {
+            "1": { "name": "keyword.other.command.tas" },
+            "2": { "name": "constant.language.tas" },
+            "3": { "patterns": [{ "include": "#number" }] }
+          }
+        },
+        {
+          "match": "^\\s*(?i:(waitstate))\\s+([^#]+)",
+          "captures": {
+            "1": { "name": "keyword.other.command.tas" },
+            "2": { "patterns": [{ "include": "#number" }, { "match": "[A-Za-z ]+", "name": "entity.name.type.state.tas" }] }
+          }
+        },
+        {
+          "match": "^\\s*(?i:(waitroom|waitcontrol|stop|loadsave|writesave|gotostate))\\s*(?=#|$)",
+          "captures": { "1": { "name": "keyword.other.command.tas" } }
+        }
+      ]
+    },
+    "input": {
+      "begin": "^\\s*(0[xX][0-9a-fA-F]+|\\d+)\\s*(?=,|#|$)",
+      "beginCaptures": { "1": { "name": "constant.numeric.frames.tas" } },
+      "end": "(?=#|$)",
+      "patterns": [
+        { "match": ",", "name": "punctuation.separator.tas" },
+        {
+          "match": "\\s*((?i:S2?))(:)(-?\\d+)(:)(-?\\d+)\\s*(?=,|#|$)",
+          "captures": {
+            "1": { "name": "support.function.stick.tas" },
+            "2": { "name": "punctuation.separator.tas" },
+            "3": { "name": "constant.numeric.tas" },
+            "4": { "name": "punctuation.separator.tas" },
+            "5": { "name": "constant.numeric.tas" }
+          }
+        },
+        {
+          "match": "\\s*((?i:[DB]PAD_(?:UP|DOWN|LEFT|RIGHT)|[LR][123]|START|SELECT|[LR]STICK(?:_(?:UP|DOWN|LEFT|RIGHT))?|[UDLRABXY]))\\s*(?=,|#|$)",
+          "captures": { "1": { "name": "variable.other.constant.button.tas" } }
+        },
+        { "match": "[^,#]+", "name": "invalid.illegal.tas" }
+      ]
+    },
+    "number": {
+      "match": "0[xX][0-9a-fA-F]+|-?\\d+(?:\\.\\d+)?",
+      "name": "constant.numeric.tas"
+    }
+  }
+}

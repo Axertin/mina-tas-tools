@@ -1,0 +1,68 @@
+{
+  "name": "mina-tas",
+  "displayName": "Mina TAS",
+  "description": "Syntax highlighting for .tas movies and a debugger that drives the mina-tas mod",
+  "publisher": "axertin",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages", "Debuggers"],
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:tas", "onDebugResolve:mina-tas"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "tas",
+        "aliases": ["TAS movie"],
+        "extensions": [".tas"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "tas",
+        "scopeName": "source.tas",
+        "path": "./syntaxes/tas.tmLanguage.json"
+      }
+    ],
+    "breakpoints": [{ "language": "tas" }],
+    "debuggers": [
+      {
+        "type": "mina-tas",
+        "label": "Mina TAS",
+        "languages": ["tas"],
+        "program": "./bin/mina-tas-dap",
+        "windows": { "program": "./bin/mina-tas-dap.exe" },
+        "configurationAttributes": {
+          "attach": {
+            "properties": {
+              "movie": {
+                "type": "string",
+                "description": "Movie to load on attach. It is held at its top until the breakpoints are set and then restarted. Leave it out to attach to whatever the game is playing."
+              },
+              "host": { "type": "string", "default": "127.0.0.1", "description": "Address of the mod's socket." },
+              "port": { "type": "number", "default": 27777, "description": "Port of the mod's socket." },
+              "replyTimeout": { "type": "number", "default": 30, "description": "Seconds to wait for the game to answer a command before the session ends." }
+            }
+          }
+        },
+        "initialConfigurations": [
+          { "type": "mina-tas", "request": "attach", "name": "Play this movie", "movie": "${file}" },
+          { "type": "mina-tas", "request": "attach", "name": "Attach to the game" }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Mina TAS: play a movie",
+            "description": "Load a movie into the running game and debug it",
+            "body": { "type": "mina-tas", "request": "attach", "name": "Play this movie", "movie": "^\"\\${file}\"" }
+          },
+          {
+            "label": "Mina TAS: attach",
+            "description": "Attach to whatever the game is playing",
+            "body": { "type": "mina-tas", "request": "attach", "name": "Attach to the game" }
+          }
+        ]
+      }
+    ]
+  }
+}
