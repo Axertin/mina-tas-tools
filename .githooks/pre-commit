@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Formats staged C and C++ sources with clang-format and stages them again.
+# Enable with: git config core.hooksPath .githooks
+set -eu
+
+git diff --cached --name-only -z --diff-filter=ACMR -- '*.c' '*.cpp' '*.h' '*.hpp' \
+    | xargs -0r sh -c 'clang-format -i "$@" && git add "$@"' _

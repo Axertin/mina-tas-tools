@@ -1,0 +1,127 @@
+name: ci
+
+# No game binary or Steam client here, so no movie runs. Builds the mod three
+# ways (Linux, MSVC, MinGW cross) and the adapter, runs the host tests and the
+# client's tests, and checks the entry point, the import tables and the
+# formatting. The drop-in folders and the adapter are kept as artifacts.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  mod-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install clang and ninja
+        run: sudo apt-get update && sudo apt-get install -y clang ninja-build
+      - name: Configure
+        working-directory: mod
+        run: cmake --preset clang-x64-debug
+      # The glibc floor check runs at link time.
+      - name: Build
+        working-directory: mod
+        run: cmake --build --preset clang-x64-debug
+      - name: Test
+        working-directory: mod
+        run: ctest --test-dir build/clang-x64-debug --output-on-failure
+      - name: The entry point survived the link
+        working-directory: mod
+        run: nm -D --defined-only build/clang-x64-debug/mods/mina-tas/mod.so | grep -q MinaMod_Init
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mina-tas-linux
+          path: mod/build/clang-x64-debug/mods
+
+  mod-msvc:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure
+        working-directory: mod
+        run: cmake --preset msvc-x64-release
+      - name: Build
+        working-directory: mod
+        run: cmake --build --preset msvc-x64-release
+      # dumpbin is on the path only in a developer prompt, so it is looked up.
+      - name: Both symbols are exported and no runtime DLL is needed
+        working-directory: mod
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -Last 1).FullName
+          $dll = "build\msvc-x64-release\mods\mina-tas\mod.dll"
+          $exports = & $dumpbin /nologo /exports $dll | Out-String
+          $imports = & $dumpbin /nologo /dependents $dll | Out-String
+          $imports
+          foreach ($sym in "MinaMod_Init", "MinaMod_APIVersion") {
+            if ($exports -notmatch "\b$sym\b") { throw "mod.dll does not export $sym" }
+          }
+          # The game ships no C++ runtime, so the CRT has to be linked in.
+          if ($imports -match "vcruntime|msvcp|ucrtbase|api-ms-win-crt") { throw "mod.dll needs a runtime DLL" }
+      - name: Test
+        working-directory: mod
+        run: ctest --preset msvc-x64-release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mina-tas-windows
+          path: mod/build/msvc-x64-release/mods
+
+  mod-mingw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the cross compiler
+        run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64 ninja-build
+      - name: Configure
+        working-directory: mod
+        run: cmake --preset mingw-x64-debug
+      # The export check runs at link time.
+      - name: Build
+        working-directory: mod
+        run: cmake --build --preset mingw-x64-debug
+      - name: Nothing new crept into the import table
+        working-directory: mod
+        run: |
+          got=$(x86_64-w64-mingw32-objdump -p build/mingw-x64-debug/mods/mina-tas/mod.dll \
+                | grep -i 'DLL Name' | awk '{print tolower($3)}' | sort -u | paste -sd,)
+          echo "imports: $got"
+          # The game ships no C++ runtime, so only DLLs Windows always has.
+          [ "$got" = "kernel32.dll,msvcrt.dll,ws2_32.dll" ]
+
+  client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lint
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Test
+        run: cargo test
+
+  adapter:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: cargo build --release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mina-tas-dap-${{ runner.os }}
+          path: |
+            target/release/mina-tas-dap
+            target/release/mina-tas-dap.exe
+
+  formatting:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install clang-format
+        run: sudo apt-get update && sudo apt-get install -y clang-format
+      - name: C and C++ sources are formatted
+        run: ./format.sh --check
