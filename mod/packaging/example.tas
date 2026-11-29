@@ -1,0 +1,26 @@
+# Starts a new game, skips the opening and stops when Mina can move.
+
+Revision: 149150
+TickRate: 60
+
+  loadsave new
+
+# Two presses of START skip the letter.
+  wait 60
+  1,START
+  wait 49
+  1,START
+
+# 107 is the state Mina stands in on the deck until a direction is pressed.
+  waitstate 107
+
+# The picture takes 120 ticks to clear. Mina can already move, so a run would not wait.
+  wait 120
+
+# A label names the next line, and `seek label start` goes to it.
+start:
+# A line of three stars is a breakpoint. Take the `#` off and play pauses here.
+# ***
+
+# Your inputs go above this line.
+  stop

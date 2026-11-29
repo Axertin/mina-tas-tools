@@ -1,0 +1,31 @@
+[YCD Version: 1]
+SaveSlot
+{
+	fPlayTime: 5.791667,
+	fPlayTimeCleared: 5.791667,
+	fPlayTimeTotal: 5.791667,
+	playerName: "TAS",
+	randSeed: 776516720,
+	randSeedGenA: 2007755620,
+	randSeedGenB: 2779413381,
+	randSeedGenC: 56105694,
+	randSeedGenD: 1345272687,
+	saveVersion: 5,
+	fHealth: 64,
+	uHealthUpgradeFlags: 255,
+	uSubWeaponUpgradeFlags: 3,
+	sNextLevel: 350,
+	sCheckpointGamestate: 1270270836,
+	sArea: 459832029,
+	weaponChestStarters: [ , 1, 2, 3, 4 ],
+	musicTrackHeard: [ 4, ,  ],
+	applyNewFileCheats: true,
+	bSeenBeginGameCutscene: true,
+	mapSeen: [ , , , , , , , , , true, , , , , , ,  ],
+	checkPointData: [ ( Reserve: 1 ) 
+		SaveSpawn
+		{
+			hashName: 10926719300759437236,
+			data: [ 1, , ,  ],
+		} ],
+};

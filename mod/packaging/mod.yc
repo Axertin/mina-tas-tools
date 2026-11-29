@@ -1,0 +1,10 @@
+[YCD Version: 1]
+MinaModDef
+{
+    id: "mina-tas",
+    name: "Mina TAS",
+    modVersion: 1,
+    minGameVersion: 0,
+    maxGameVersion: 0,
+    loadPriority: 0,
+};

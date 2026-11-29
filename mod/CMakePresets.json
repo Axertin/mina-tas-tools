@@ -1,0 +1,78 @@
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "clang-x64-debug",
+            "displayName": "Linux mod.so (clang, debug)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/clang-x64-debug",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            },
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_CXX_COMPILER": "clang++"
+            }
+        },
+        {
+            "name": "msvc-x64-release",
+            "displayName": "Windows mod.dll (Visual Studio 2022, static CRT)",
+            "generator": "Visual Studio 17 2022",
+            "architecture": "x64",
+            "binaryDir": "${sourceDir}/build/msvc-x64-release",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            },
+            "cacheVariables": {
+                "CMAKE_CONFIGURATION_TYPES": "Release",
+                "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded"
+            }
+        },
+        {
+            "name": "mingw-x64-debug",
+            "displayName": "Windows mod.dll (mingw-w64 cross-compile from Linux, debug)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/mingw-x64-debug",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            },
+            "cacheVariables": {
+                "CMAKE_SYSTEM_NAME": "Windows",
+                "CMAKE_SYSTEM_PROCESSOR": "AMD64",
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_CXX_COMPILER": "x86_64-w64-mingw32-g++"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "clang-x64-debug",
+            "configurePreset": "clang-x64-debug"
+        },
+        {
+            "name": "msvc-x64-release",
+            "configurePreset": "msvc-x64-release",
+            "configuration": "Release"
+        },
+        {
+            "name": "mingw-x64-debug",
+            "configurePreset": "mingw-x64-debug"
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "msvc-x64-release",
+            "configurePreset": "msvc-x64-release",
+            "configuration": "Release",
+            "output": {
+                "outputOnFailure": true
+            }
+        }
+    ]
+}

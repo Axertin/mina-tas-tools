@@ -1,0 +1,6 @@
+; The mod's entire ABI surface. Needed because MM_EXPORT only becomes __declspec(dllexport)
+; under _MSC_VER; every other compiler gets visibility("default"), which a DLL export table
+; does not honour. MinaMod_APIVersion is a variable, hence DATA.
+EXPORTS
+    MinaMod_Init
+    MinaMod_APIVersion DATA
