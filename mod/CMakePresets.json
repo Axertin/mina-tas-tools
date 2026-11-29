@@ -18,17 +18,21 @@
         },
         {
             "name": "msvc-x64-release",
-            "displayName": "Windows mod.dll (Visual Studio 2022, static CRT)",
-            "generator": "Visual Studio 17 2022",
-            "architecture": "x64",
+            "displayName": "Windows mod.dll (MSVC, static CRT, from a developer prompt)",
+            "generator": "Ninja",
             "binaryDir": "${sourceDir}/build/msvc-x64-release",
             "condition": {
                 "type": "equals",
                 "lhs": "${hostSystemName}",
                 "rhs": "Windows"
             },
+            "architecture": {
+                "value": "x64",
+                "strategy": "external"
+            },
             "cacheVariables": {
-                "CMAKE_CONFIGURATION_TYPES": "Release",
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_CXX_COMPILER": "cl",
                 "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded"
             }
         },
@@ -57,8 +61,7 @@
         },
         {
             "name": "msvc-x64-release",
-            "configurePreset": "msvc-x64-release",
-            "configuration": "Release"
+            "configurePreset": "msvc-x64-release"
         },
         {
             "name": "mingw-x64-debug",
@@ -69,7 +72,6 @@
         {
             "name": "msvc-x64-release",
             "configurePreset": "msvc-x64-release",
-            "configuration": "Release",
             "output": {
                 "outputOnFailure": true
             }

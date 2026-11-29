@@ -39,21 +39,25 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+      # Ninja needs the compiler on the path, which vcvars64.bat sets up.
+      - name: Load the MSVC environment
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" && set" |
+            Where-Object { $_ -match '^[^=]+=' } |
+            Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Configure
         working-directory: mod
         run: cmake --preset msvc-x64-release
       - name: Build
         working-directory: mod
         run: cmake --build --preset msvc-x64-release
-      # dumpbin is on the path only in a developer prompt, so it is looked up.
       - name: Both symbols are exported and no runtime DLL is needed
         working-directory: mod
         run: |
-          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
-          $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -Last 1).FullName
           $dll = "build\msvc-x64-release\mods\mina-tas\mod.dll"
-          $exports = & $dumpbin /nologo /exports $dll | Out-String
-          $imports = & $dumpbin /nologo /dependents $dll | Out-String
+          $exports = dumpbin /nologo /exports $dll | Out-String
+          $imports = dumpbin /nologo /dependents $dll | Out-String
           $imports
           foreach ($sym in "MinaMod_Init", "MinaMod_APIVersion") {
             if ($exports -notmatch "\b$sym\b") { throw "mod.dll does not export $sym" }

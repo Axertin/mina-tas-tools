@@ -54,7 +54,7 @@ Start every movie with `loadsave`. Restarting and going back do not work without
 ```sh
 cd mod
 cmake --preset clang-x64-debug && cmake --build --preset clang-x64-debug   # Linux, mod.so
-cmake --preset msvc-x64-release && cmake --build --preset msvc-x64-release # Windows, mod.dll, with Visual Studio 2022
+cmake --preset msvc-x64-release && cmake --build --preset msvc-x64-release # Windows, mod.dll, from a Visual Studio developer prompt
 cmake --preset mingw-x64-debug && cmake --build --preset mingw-x64-debug   # mod.dll cross-compiled from Linux
 cd .. && cargo build --release                                            # the debug adapter
 ```
