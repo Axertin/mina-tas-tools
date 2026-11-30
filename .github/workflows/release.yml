@@ -1,0 +1,92 @@
+name: release
+
+# Pushing a tag like v0.1.0 builds the mod for both platforms and the extension for both,
+# and publishes them as a GitHub release named after the tag.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  mod-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install clang and ninja
+        run: sudo apt-get update && sudo apt-get install -y clang ninja-build zip
+      - name: Build
+        working-directory: mod
+        run: cmake --preset clang-x64-release && cmake --build --preset clang-x64-release
+      - name: Zip the mod folder
+        working-directory: mod/build/clang-x64-release/mods
+        run: zip -qr "$GITHUB_WORKSPACE/mina-tas-linux.zip" mina-tas
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mod-linux
+          path: mina-tas-linux.zip
+
+  mod-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Ninja needs the compiler on the path, which vcvars64.bat sets up.
+      - name: Load the MSVC environment
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" && set" |
+            Where-Object { $_ -match '^[^=]+=' } |
+            Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Build
+        working-directory: mod
+        run: cmake --preset msvc-x64-release && cmake --build --preset msvc-x64-release
+      - name: Zip the mod folder
+        run: Compress-Archive -Path mod\build\msvc-x64-release\mods\mina-tas -DestinationPath mina-tas-windows.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mod-windows
+          path: mina-tas-windows.zip
+      - name: Build the adapter
+        run: cargo build --release --bin mina-tas-dap
+      - uses: actions/upload-artifact@v7
+        with:
+          name: adapter-windows
+          path: target/release/mina-tas-dap.exe
+
+  # Packs both extensions. The Windows adapter comes from the Windows job.
+  extension:
+    needs: mod-windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: adapter-windows
+      - name: Build the Linux adapter
+        run: cargo build --release --bin mina-tas-dap
+      - name: Pack
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          editor/vscode/pack.sh target/release/mina-tas-dap mina-tas-linux-x64.vsix "$version"
+          editor/vscode/pack.sh mina-tas-dap.exe mina-tas-win32-x64.vsix "$version"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: extension
+          path: '*.vsix'
+
+  release:
+    needs: [mod-linux, mod-windows, extension]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A tag with a hyphen, like v0.2.0-rc1, is a prerelease.
+        run: |
+          case "$GITHUB_REF_NAME" in *-*) pre=--prerelease ;; *) pre= ;; esac
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes $pre mina-tas-linux.zip mina-tas-windows.zip mina-tas-linux-x64.vsix mina-tas-win32-x64.vsix

@@ -4,16 +4,15 @@ Highlighting for `.tas` movies, and a debugger of type `mina-tas` that drives th
 
 ## Install
 
+Download the `.vsix` for your platform from the [latest release](https://github.com/Axertin/mina-tas-engine/releases/latest) and install it, then reload the window:
+
 ```sh
-editor/vscode/install.sh
+code --install-extension mina-tas-win32-x64.vsix   # or mina-tas-linux-x64.vsix
 ```
 
-The script builds the adapter, packs it with this folder into `target/vscode/mina-tas.vsix` and runs `code --install-extension` on it. Reload the window afterwards. Run it again after you change the adapter or this folder. Set `CODE` to use another VS Code command line.
+In a Remote SSH session, install it from VS Code's own terminal so it lands on the machine the game runs on.
 
-In a Remote SSH session, run it from VS Code's own terminal so the extension installs on the machine the game runs on.
-
-> [!NOTE]
-> The script does not run on Windows. Build `mina-tas-dap.exe` with `cargo build --release`, copy this folder to `%USERPROFILE%\.vscode\extensions\axertin.mina-tas-0.1.0` and put the executable in its `bin\`. VS Code picks up a hand-copied folder only if it has not yet written an `extensions.json` there.
+To build it yourself on Linux, run `editor/vscode/install.sh`. It builds the adapter, packs it with this folder into `target/vscode/mina-tas.vsix` and installs that. Set `CODE` to use another VS Code command line.
 
 ## Usage
 

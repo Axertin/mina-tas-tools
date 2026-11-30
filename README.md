@@ -10,8 +10,8 @@ It works on game revision 149150, on Linux and on Windows. On any other revision
 
 The game has to be on Steam's `experimental-modding` branch, and Steam has to be running. Without both, the game's mod loader stays off and says nothing about it.
 
-1. [Build the mod](#building).
-2. Copy the `mina-tas` folder from the build into the game's mods folder. Keep other mods out of it.
+1. Download the mod from the [latest release](https://github.com/Axertin/mina-tas-engine/releases/latest) and unzip it, or [build it](#building).
+2. Copy the `mina-tas` folder into the game's mods folder. Keep other mods out of it.
     - Linux: `~/.local/share/Yacht Club Games/Mina the Hollower/mods`
     - Windows: `%APPDATA%\Yacht Club Games\Mina the Hollower\mods`
 3. Start the game with `-mod -mod-allow-code`.
